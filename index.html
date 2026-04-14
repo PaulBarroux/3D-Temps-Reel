@@ -1,55 +1,104 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-  <meta charset="UTF-8">
-  <style>
-    * { margin: 0; padding: 0; }
-    body { background: #0a0a0a; overflow: hidden; }
-  </style>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0a0a0a;
+            overflow: hidden;
+        }
+    </style>
 </head>
+
 <body>
-<script type="module">
-  import * as THREE from 'https://esm.sh/three@0.160.0';
+    <script type="module">
+        import * as THREE from 'https://esm.sh/three@0.160.0';
 
-  // 1. La scène
-  const scene = new THREE.Scene();
+        // 1. La scène
+        const scene = new THREE.Scene();
 
-  // 2. La caméra
-  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.z = 3;
+        // 2. La caméra
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 40;
 
-  // 3. Le renderer
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.body.appendChild(renderer.domElement);
+        // 3. Le renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
 
-  // 4. Un objet (géométrie + matériau = mesh)
-  const geometry = new THREE.BoxGeometry(2, 1, 1);
-  const material = new THREE.MeshStandardMaterial({ color: '#d0f8fe' });
-  const cube = new THREE.Mesh(geometry, material);
-  scene.add(cube);
+        // 4. Un objet (géométrie + matériau = mesh)
+        //Torus
+        const geometry = new THREE.TorusGeometry(10, 1, 30, 200, 6.283185307179586);
+        const material = new THREE.MeshBasicMaterial({ color: '#263e64' });
+        const torus = new THREE.Mesh(geometry, material);
+        torus.position.x = 0;
 
-  // 5. La lumière
-  const light = new THREE.DirectionalLight('#ffffff', 2);
-  light.position.set(2, 4, 3);
-  scene.add(light);
-  scene.add(new THREE.AmbientLight('#ffffff', 0.3));
+        //TorusKnot
+        const geometry2 = new THREE.TorusKnotGeometry(12, 1.7226, 147, 7, 10, 8);
+        const material2 = new THREE.MeshBasicMaterial({ color: '#45734a' });
+        const torusKnot = new THREE.Mesh(geometry2, material2);
+        torusKnot.position.x = -30;
 
-  // 6. La boucle d'animation
-  function animate() {
-    requestAnimationFrame(animate);
-    cube.rotation.x += 0.005;
-    cube.rotation.y += 0.008;
-    renderer.render(scene, camera);
-  }
-  animate();
+        // Une grille 3x3 de sphères pour comparer roughness et metalness
+        const geometry3 = new THREE.SphereGeometry(0.4, 32, 32);
 
-  // 7. Responsive
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-</script>
+        for (let x = 0; x < 3; x++) {
+            for (let y = 0; y < 3; y++) {
+                const material3 = new THREE.MeshStandardMaterial({
+                    color: '#c0c0c0',
+                    metalness: x / 2,      // 0, 0.5, 1
+                    roughness: y / 2,      // 0, 0.5, 1
+                });
+                const sphere = new THREE.Mesh(geometry3, material3);
+                sphere.position.set((x - 1) * 1.2, (y - 1) * 1.2, 0);
+            }
+        }
+
+        scene.add(torus, torusKnot, sphere);
+
+        // 5. La lumière
+        const light = new THREE.DirectionalLight('#ffffff', 2);
+        light.position.set(2, 4, 3);
+        scene.add(light);
+        scene.add(new THREE.AmbientLight('#ffffff', 0.3));
+
+        // 6. La boucle d'animation
+        // Suivi de la souris
+        let mouseX = 0;
+        let mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 35;  // -1 à 1
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2; // -1 à 1
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Le cube suit la souris en douceur
+            octahedron.rotation.y += (mouseY * Math.PI - octahedron.rotation.y) * 0.05;
+            octahedron.position.x += (mouseX * Math.PI - octahedron.position.x) * 0.05;
+
+            torus.rotation.x += 0.005;
+            torus.rotation.y += 0.008;
+            torusKnot.rotation.x += 0.005;
+            torusKnot.rotation.y += 0.008;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 7. Responsive
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
 </body>
+
 </html>
