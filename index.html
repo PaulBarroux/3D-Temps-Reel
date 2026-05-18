@@ -1,73 +1,514 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <style>body { margin: 0; }</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS PC — Build Your Legend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #0a0a0b;
+      --orange: #ff6b35;
+      --orange-dk: #e55a24;
+      --text:   #f5f5f4;
+      --muted:  #a1a1a6;
+      --dim:    #6b6b72;
+      --syne:   'Syne', sans-serif;
+      --mono:   'DM Mono', monospace;
+    }
+
+    body { background: var(--bg); color: var(--text); font-family: var(--syne); overflow-x: hidden; }
+
+    /* CSS grid overlay */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 64px;
+      background: linear-gradient(rgba(10,10,11,0.88), transparent);
+    }
+    .logo {
+      font-family: var(--mono); font-size: 16px; font-weight: 500;
+      color: var(--text); text-decoration: none; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .logo em { color: var(--orange); font-style: normal; }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      text-decoration: none; letter-spacing: 0.07em; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      letter-spacing: 0.07em; padding: 12px 24px; border-radius: 4px;
+      text-decoration: none; border: 1px solid transparent;
+      cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-orange { background: var(--orange); color: var(--bg); border-color: var(--orange); }
+    .btn-orange:hover { background: var(--orange-dk); border-color: var(--orange-dk); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: rgba(255,255,255,0.18); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.5); }
+
+    /* ── SHARED SECTION PARTS ── */
+    section { position: relative; z-index: 1; }
+
+    .label {
+      font-family: var(--mono); font-size: 11px; color: var(--orange);
+      letter-spacing: 0.22em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .label::before { content: ''; display: block; width: 28px; height: 1px; background: var(--orange); }
+    .label-right { justify-content: flex-end; }
+    .label-right::before { display: none; }
+    .label-right::after { content: ''; display: block; width: 28px; height: 1px; background: var(--orange); }
+    .label-center { justify-content: center; }
+    .label-center::after { content: ''; display: block; width: 28px; height: 1px; background: var(--orange); }
+
+    h2 {
+      font-size: clamp(38px, 4.5vw, 58px); font-weight: 800;
+      line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 20px;
+    }
+    .desc { font-size: 15px; color: var(--muted); line-height: 1.72; margin-bottom: 36px; max-width: 440px; }
+
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .feat-list li {
+      display: flex; align-items: flex-start; gap: 14px;
+      font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 1.5;
+    }
+    .feat-list li::before { content: '//'; color: var(--orange); flex-shrink: 0; }
+
+    /* ── HERO ── */
+    .s-hero {
+      height: 100vh; display: flex; align-items: center;
+      background: linear-gradient(90deg,
+        rgba(10,10,11,1) 0%, rgba(10,10,11,1) 42%,
+        rgba(10,10,11,0.45) 62%, transparent 100%
+      );
+    }
+    .hero-inner { padding: 0 72px; padding-top: 80px; max-width: 640px; animation: hero-in 0.9s ease-out 0.1s both; }
+    @keyframes hero-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-eyebrow {
+      font-family: var(--mono); font-size: 11px; color: var(--orange);
+      letter-spacing: 0.22em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 28px;
+    }
+    .hero-eyebrow::before { content: ''; display: block; width: 28px; height: 1px; background: var(--orange); }
+    .hero h1 {
+      font-size: clamp(56px, 7vw, 88px); font-weight: 800;
+      line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 28px;
+    }
+    .hero h1 .hl { color: var(--orange); }
+    .hero-sub { font-size: 16px; color: var(--muted); line-height: 1.68; margin-bottom: 44px; max-width: 460px; }
+    .hero-ctas { display: flex; gap: 14px; margin-bottom: 60px; }
+    .hero-stats {
+      display: flex;
+      border-top: 1px solid rgba(255,255,255,0.07); padding-top: 32px;
+    }
+    .stat { flex: 1; padding-right: 28px; border-right: 1px solid rgba(255,255,255,0.07); margin-right: 28px; }
+    .stat:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+    .stat-v { font-size: 26px; font-weight: 700; }
+    .stat-l { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; }
+
+    /* ── ANATOMY (COMPOSANTS) ── */
+    .s-anatomy {
+      height: 100vh; display: flex; align-items: center;
+      background: linear-gradient(90deg,
+        rgba(10,10,11,0.97) 0%, rgba(10,10,11,0.88) 36%,
+        rgba(10,10,11,0.18) 58%, transparent 100%
+      );
+    }
+    .anatomy-inner { padding: 0 72px; max-width: 500px; }
+
+    /* ── PERFORMANCE ── */
+    .s-perf { height: 100vh; display: flex; align-items: center; background: rgba(10,10,11,0.94); }
+    .perf-inner {
+      padding: 0 72px; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .metric-card {
+      padding: 28px 24px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px; background: rgba(255,255,255,0.025);
+    }
+    .metric-v { font-size: 38px; font-weight: 800; color: var(--orange); line-height: 1; margin-bottom: 8px; }
+    .metric-l { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+    /* ── DESIGN / ESTHÉTIQUE ── */
+    .s-design {
+      height: 100vh; display: flex; align-items: center; justify-content: flex-end;
+      background: linear-gradient(90deg,
+        transparent 0%, rgba(10,10,11,0.12) 32%,
+        rgba(10,10,11,0.88) 56%, rgba(10,10,11,0.97) 100%
+      );
+    }
+    .design-inner { padding: 0 48px; max-width: 580px; text-align: right; overflow-wrap: break-word; }
+    .design-inner h2 { font-size: clamp(30px, 3.2vw, 46px); }
+    .design-inner .desc { max-width: 100%; margin-left: auto; }
+    .feat-list-right { align-items: flex-end; }
+    .feat-list-right li { flex-direction: row-reverse; }
+
+    /* ── CTA ── */
+    .s-cta {
+      height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; background: rgba(10,10,11,0.95);
+    }
+    .cta-inner { max-width: 600px; padding: 0 40px; }
+    .cta-inner .desc { margin: 20px auto 0; max-width: 460px; }
+    .cta-ctas { display: flex; gap: 14px; justify-content: center; margin-top: 40px; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 2; background: var(--bg);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 40px 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 12px; color: var(--dim);
+    }
+    .footer-links { display: flex; gap: 28px; }
+    footer a { color: inherit; text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: var(--muted); }
+
+    /* ── HOTSPOTS ── */
+    .hotspot {
+      position: fixed; z-index: 50; transform: translate(-50%, -50%);
+      width: 10px; height: 10px;
+      background: var(--orange); border: 2px solid rgba(255,107,53,0.35);
+      border-radius: 50%;
+      font-family: var(--mono); font-size: 12px;
+      color: transparent; white-space: nowrap; overflow: hidden;
+      pointer-events: auto; cursor: pointer; opacity: 0;
+      transition:
+        width 0.22s ease, height 0.22s ease, padding 0.22s ease,
+        border-radius 0.22s ease, background 0.22s ease,
+        color 0.22s ease, border-color 0.22s ease, opacity 0.35s ease;
+    }
+    .hotspot.visible {
+      opacity: 1;
+      animation: hs-pulse 2.4s ease-out infinite;
+    }
+    .hotspot:hover {
+      width: auto; height: auto; min-width: 210px;
+      padding: 10px 16px; border-radius: 6px;
+      background: rgba(8,8,9,0.96); border-color: var(--orange);
+      color: var(--text); animation: none;
+    }
+    @keyframes hs-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.55); }
+      50%       { box-shadow: 0 0 0 7px rgba(255,107,53,0); }
+    }
+  </style>
 </head>
 <body>
+
+  <!-- ── HOTSPOTS (tracked by JS each frame) ── -->
+  <div class="hotspot" id="hotspot1">Ventilateur arrière 120 mm — extraction air chaud</div>
+  <div class="hotspot" id="hotspot2">Carte graphique RTX — GPU gaming 12 GB GDDR6X</div>
+  <div class="hotspot" id="hotspot3">Watercooling NZXT — AIO 240 mm, refroidissement CPU</div>
+  <div class="hotspot" id="hotspot4">Ventilateurs 120 mm × 2 — flux d'air optimisé</div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a href="#" class="logo">NEXUS<em>.</em>PC</a>
+    <ul class="nav-links">
+      <li><a href="#composants">Composants</a></li>
+      <li><a href="#performance">Performance</a></li>
+      <li><a href="#design">Design</a></li>
+    </ul>
+    <a href="#cta" class="btn btn-orange">Configurer mon PC</a>
+  </nav>
+
+  <!-- ── SECTION 1 : HERO ── -->
+  <section class="s-hero" id="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">PC Gaming configuré sur mesure</div>
+      <h1>Build<br>Your<br><span class="hl">Legend.</span></h1>
+      <p class="hero-sub">
+        Des configurations pensées pour les joueurs exigeants. Chaque composant sélectionné, assemblé et testé — pour que votre machine soit à la hauteur de votre ambition.
+      </p>
+      <div class="hero-ctas">
+        <a href="#cta" class="btn btn-orange">Commencer ma config</a>
+        <a href="#composants" class="btn btn-ghost">Explorer le modèle</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-v">RTX 4090</div>
+          <div class="stat-l">GPU max</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v">5 ans</div>
+          <div class="stat-l">Garantie</div>
+        </div>
+        <div class="stat">
+          <div class="stat-v">800 €+</div>
+          <div class="stat-l">À partir de</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2 : ANATOMY / COMPOSANTS ── -->
+  <section class="s-anatomy" id="composants">
+    <div class="anatomy-inner">
+      <div class="label">Anatomie</div>
+      <h2>Chaque composant compte.</h2>
+      <p class="desc">
+        Survolez les repères sur le modèle 3D pour découvrir chaque pièce. Du refroidissement à la carte graphique, rien n'est laissé au hasard.
+      </p>
+      <ul class="feat-list">
+        <li>Ventilation arrière 120 mm — extraction de l'air chaud</li>
+        <li>GPU RTX de dernière génération, 12 GB GDDR6X</li>
+        <li>Watercooling AIO 240 mm pour une stabilité thermique optimale</li>
+        <li>Câblage modulaire intégré pour un intérieur impeccable</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3 : PERFORMANCE ── -->
+  <section class="s-perf" id="performance">
+    <div class="perf-inner">
+      <div>
+        <div class="label">Performance</div>
+        <h2>Puissance brute.</h2>
+        <p class="desc">
+          Des chiffres qui parlent d'eux-mêmes. Conçus pour le gaming 4K, le streaming et la création — ou les trois à la fois.
+        </p>
+        <a href="#cta" class="btn btn-orange">Voir les configurations</a>
+      </div>
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-v">4K</div>
+          <div class="metric-l">Gaming natif</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-v">240</div>
+          <div class="metric-l">FPS maximum</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-v">DDR5</div>
+          <div class="metric-l">RAM ultra-rapide</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-v">7 Go/s</div>
+          <div class="metric-l">SSD NVMe</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 4 : DESIGN / ESTHÉTIQUE ── -->
+  <section class="s-design" id="design">
+    <div class="design-inner">
+      <div class="label label-right">Esthétique</div>
+      <h2>Un boîtier<br>taillé pour<br>impressionner.</h2>
+      <p class="desc">
+        Verre trempé 4 mm, panneaux acier brossé, finition noire mat. Un design qui mérite d'être exposé — pas caché sous le bureau.
+      </p>
+      <ul class="feat-list feat-list-right">
+        <li>Verre trempé 4 mm côté gauche</li>
+        <li>Panneaux acier brossé 0,7 mm</li>
+        <li>Finition noire mat premium</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── SECTION 5 : CTA ── -->
+  <section class="s-cta" id="cta">
+    <div class="cta-inner">
+      <div class="label label-center">Votre tour</div>
+      <h2>Prêt à construire<br>votre <span style="color:var(--orange)">monstre</span>&nbsp;?</h2>
+      <p class="desc">
+        Répondez à 5 questions sur vos usages. On gère le reste — configuration, compatibilité, assemblage et livraison.
+      </p>
+      <div class="cta-ctas">
+        <a href="#" class="btn btn-orange" style="padding:14px 32px;font-size:14px;">Lancer le configurateur</a>
+        <a href="#" class="btn btn-ghost"  style="padding:14px 32px;font-size:14px;">Voir les tarifs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span>© 2024 NEXUS.PC — Tous droits réservés</span>
+    <div class="footer-links">
+      <a href="#">Mentions légales</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  <!-- ── THREE.JS (import map + module) ── -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
     }
   </script>
   <script type="module">
     import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
-    camera.position.z = 3;
+    // ── Scene setup ──
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 1000);
+    camera.position.set(1, 2, 9);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    Object.assign(renderer.domElement.style, {
+      position: 'fixed', top: '0', left: '0', zIndex: '-1', pointerEvents: 'none'
+    });
     document.body.appendChild(renderer.domElement);
 
-    const cubes = [];
-    for (let x = -2; x <= 2; x++) {
-      for (let y = -2; y <= 2; y++) {
-        const cube = new THREE.Mesh(
-          new THREE.BoxGeometry(0.8, 0.8, 0.8),
-          new THREE.MeshBasicMaterial({ color: 0x444444 })
-        );
-        cube.position.set(x * 1.2, y * 1.2, 0);
-        scene.add(cube);
-        cubes.push(cube);
-      }
-    }
+    // ── Lights ──
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
 
+    const sun = new THREE.DirectionalLight(0xffffff, 2.8);
+    sun.position.set(5, 8, 5);
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xff6b35, 0.45);
+    fill.position.set(-4, -2, -4);
+    scene.add(fill);
+
+    // ── GLTF model ──
+    let model = null;
+    new GLTFLoader().load('models/scene.gltf', (gltf) => {
+      model = gltf.scene;
+
+      // Enforce PBR: MeshStandardMaterial with explicit metalness & roughness
+      model.traverse((child) => {
+        if (!child.isMesh) return;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((mat) => {
+          if (mat.isMeshStandardMaterial) {
+            mat.metalness = 0.65;
+            mat.roughness = 0.35;
+          } else {
+            child.material = new THREE.MeshStandardMaterial({
+              color:     mat.color  || new THREE.Color(0x222222),
+              map:       mat.map    || null,
+              metalness: 0.65,
+              roughness: 0.35,
+            });
+          }
+        });
+      });
+
+      scene.add(model);
+    });
+
+    // ── Raycaster — hover highlight + clic pour récupérer les coordonnées 3D ──
     const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-    const rotatingCubes = new Set();
-    let currentIntersect = null;
+    const mouse     = new THREE.Vector2();
 
-    window.addEventListener('mousemove', (event) => {
-      mouse.x = (event.clientX / innerWidth) * 2 - 1;
-      mouse.y = -(event.clientY / innerHeight) * 2 + 1;
+    window.addEventListener('mousemove', (e) => {
+      mouse.x =  (e.clientX / innerWidth)  * 2 - 1;
+      mouse.y = -(e.clientY / innerHeight) * 2 + 1;
     });
 
     window.addEventListener('click', () => {
-      if (currentIntersect) {
-        rotatingCubes.add(currentIntersect.object);
+      if (!model) return;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObject(model, true);
+      if (hits.length > 0) {
+        const p = hits[0].point;
+        console.log(`Hotspot → x: ${p.x.toFixed(4)}, y: ${p.y.toFixed(4)}, z: ${p.z.toFixed(4)}`);
       }
     });
 
+    // ── Hotspot 3D positions (model space) ──
+    const hotspots = [
+      { pos: new THREE.Vector3(-0.9385, 2.9827, 0.3736), el: document.getElementById('hotspot1') }, // ventilateur arrière
+      { pos: new THREE.Vector3( 0.4598, 1.6753, 0.8125), el: document.getElementById('hotspot2') }, // GPU RTX
+      { pos: new THREE.Vector3( 0.8616, 2.7025, 0.0354), el: document.getElementById('hotspot3') }, // watercooling
+      { pos: new THREE.Vector3( 0.8147, 3.7350, 0.8761), el: document.getElementById('hotspot4') }, // ventilateurs sup.
+    ];
+
+    // ── Scroll-driven states (one per section + end duplicate) ──
+    const states = [
+      { posX:  1.4, posY: -2, posZ: 0.0, rotY:  -1,          camZ: 11  }, // Hero
+      { posX: 1.3, posY: -1.8, posZ: 0.0, rotY: -Math.PI / 4,   camZ: 10 }, // Composants
+      { posX: 0.6, posY: -1.8, posZ: 0.0, rotY: -Math.PI / 4,   camZ: 6 }, // Performance
+      { posX: -2, posY: -1.8, posZ: 0.0, rotY: -1,   camZ: 10 }, // Design
+      { posX: 0.6, posY: -1.8, posZ: 0.0, rotY: -Math.PI / 4,   camZ: 6 }, // CTA
+    ];
+
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // ── Animate ──
     function animate() {
       requestAnimationFrame(animate);
 
-      raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(cubes);
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      const si = Math.min(Math.floor(scrollY / vh), states.length - 1);
+      const sp = (scrollY - si * vh) / vh;
+      const ep = THREE.MathUtils.smoothstep(sp, 0.1, 0.9);
+      const ni = Math.min(si + 1, states.length - 1);
+      const A  = states[si], B = states[ni];
+      const L  = THREE.MathUtils.lerp;
 
-      cubes.forEach((c) => c.material.color.set(0x444444));
-      if (intersects.length > 0) {
-        currentIntersect = intersects[0];
-        currentIntersect.object.material.color.set(0xff3366);
-      } else {
-        currentIntersect = null;
+      if (model) {
+        model.position.set(L(A.posX, B.posX, ep), L(A.posY, B.posY, ep), L(A.posZ, B.posZ, ep));
+        model.rotation.y = L(A.rotY, B.rotY, ep);
       }
+      camera.position.set(1, 2, L(A.camZ, B.camZ, ep));
+      camera.lookAt(0, 0, 0);
 
-      rotatingCubes.forEach((cube) => {
-        cube.rotation.x += 0.02;
-        cube.rotation.y += 0.02;
+
+      // Hotspots Composants (idx 0-3) uniquement.
+      // Apparition : si=0 (Hero), le hotspot entre dans l'écran par le bas
+      //   → visible si y > innerHeight*(1-sp)  [section Composants monte depuis le bas]
+      // Disparition : si=1 (Composants), le hotspot sort par le bas
+      //   → visible si y < innerHeight*(1-sp)  [section Performance monte par le bas]
+      const boundary = innerHeight * (1 - sp);
+      hotspots.forEach(({ pos, el }) => {
+        const wp = pos.clone();
+        if (model) wp.applyMatrix4(model.matrixWorld);
+        const sc = wp.project(camera);
+
+        const x = (sc.x *  0.5 + 0.5) * innerWidth;
+        const y = (sc.y * -0.5 + 0.5) * innerHeight;
+        el.style.left = `${x}px`;
+        el.style.top  = `${y}px`;
+
+        let show = false;
+        if (sc.z <= 1) {
+          if (si === 0) show = y > boundary && y < innerHeight; // entrée par le bas
+          if (si === 1) show = y >= 0 && y < boundary;          // sortie par le bas
+        }
+        if (show) el.classList.add('visible');
+        else      el.classList.remove('visible');
       });
 
       renderer.render(scene, camera);
